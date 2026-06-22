@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="外送員快速估算單筆訂單的油費、淨利與換算時薪。">
+  <title>外送單盈虧判斷工具 V1</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <span class="version-badge">V1</span>
+      <h1>外送單盈虧判斷工具</h1>
+      <p>輸入金額、公里與油價，快速判斷這單值不值得接</p>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="card" aria-labelledby="input-title">
+      <div class="section-heading">
+        <span class="step-number">1</span>
+        <div>
+          <h2 id="input-title">輸入訂單資料</h2>
+          <p>請填寫本次配送的預估數據</p>
+        </div>
+      </div>
+
+      <form id="profit-form" novalidate>
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="orderAmount">
+              本單金額 <span class="required">必填</span>
+            </label>
+            <div class="input-wrap">
+              <input
+                type="number"
+                id="orderAmount"
+                min="0"
+                step="0.1"
+                placeholder="例如：120"
+                inputmode="decimal"
+              >
+              <span class="unit">元</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="distance">
+              配送公里數 <span class="required">必填</span>
+            </label>
+            <div class="input-wrap">
+              <input
+                type="number"
+                id="distance"
+                min="0"
+                step="0.1"
+                placeholder="例如：5.5"
+                inputmode="decimal"
+              >
+              <span class="unit">公里</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="fuelPrice">
+              今日油價 <span class="required">必填</span>
+            </label>
+            <div class="input-wrap">
+              <input
+                type="number"
+                id="fuelPrice"
+                min="0"
+                step="0.1"
+                placeholder="例如：31.5"
+                inputmode="decimal"
+              >
+              <span class="unit">元／公升</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="fuelEfficiency">
+              車輛油耗 <span class="required">必填</span>
+            </label>
+            <div class="input-wrap">
+              <input
+                type="number"
+                id="fuelEfficiency"
+                min="0"
+                step="0.1"
+                placeholder="例如：35"
+                inputmode="decimal"
+              >
+              <span class="unit">公里／公升</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="timeSpent">
+              花費時間 <span class="required">必填</span>
+            </label>
+            <div class="input-wrap">
+              <input
+                type="number"
+                id="timeSpent"
+                min="0"
+                step="1"
+                placeholder="例如：25"
+                inputmode="numeric"
+              >
+              <span class="unit">分鐘</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="otherCosts">
+              其他成本 <span class="optional">選填</span>
+            </label>
+            <div class="input-wrap">
+              <input
+                type="number"
+                id="otherCosts"
+                min="0"
+                step="0.1"
+                value="0"
+                placeholder="例如：0"
+                inputmode="decimal"
+              >
+              <span class="unit">元</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="targetHourlyRate">目標時薪</label>
+            <div class="input-wrap">
+              <input
+                type="number"
+                id="targetHourlyRate"
+                min="0"
+                step="1"
+                value="200"
+                placeholder="例如：200"
+                inputmode="decimal"
+              >
+              <span class="unit">元</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="minimumProfit">最低可接受淨利</label>
+            <div class="input-wrap">
+              <input
+                type="number"
+                id="minimumProfit"
+                min="0"
+                step="1"
+                value="30"
+                placeholder="例如：30"
+                inputmode="decimal"
+              >
+              <span class="unit">元</span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="error-message"
+          class="error-message"
+          role="alert"
+          aria-live="polite"
+        ></div>
+
+        <div class="button-group">
+          <button type="submit" class="btn btn-primary">
+            開始計算
+          </button>
+          <button type="button" id="clear-button" class="btn btn-secondary">
+            清除資料
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section
+      id="result-section"
+      class="card result-card"
+      aria-labelledby="result-title"
+    >
+      <div class="section-heading">
+        <span class="step-number">2</span>
+        <div>
+          <h2 id="result-title">試算結果</h2>
+          <p>根據你輸入的資料估算</p>
+        </div>
+      </div>
+
+      <div class="result-grid">
+        <div class="result-item">
+          <span>本單收入</span>
+          <strong id="result-income">—</strong>
+        </div>
+
+        <div class="result-item">
+          <span>油費成本</span>
+          <strong id="result-fuel-cost">—</strong>
+        </div>
+
+        <div class="result-item">
+          <span>其他成本</span>
+          <strong id="result-other-cost">—</strong>
+        </div>
+
+        <div class="result-item highlight">
+          <span>預估淨利</span>
+          <strong id="result-net-profit">—</strong>
+        </div>
+
+        <div class="result-item">
+          <span>換算時薪</span>
+          <strong id="result-hourly-rate">—</strong>
+        </div>
+
+        <div class="result-item">
+          <span>每公里收入</span>
+          <strong id="result-income-per-km">—</strong>
+        </div>
+
+        <div class="result-item">
+          <span>每公里淨利</span>
+          <strong id="result-profit-per-km">—</strong>
+        </div>
+      </div>
+
+      <div
+        id="decision-box"
+        class="decision-box neutral"
+        aria-live="polite"
+      >
+        <span class="decision-label">接單判斷</span>
+        <strong id="decision-text">等待計算</strong>
+      </div>
+    </section>
+
+    <section class="card info-card" aria-labelledby="info-title">
+      <h2 id="info-title">使用說明</h2>
+
+      <p>
+        這個工具可協助外送員在接單前或完成配送後，
+        快速估算單筆訂單的油費、淨利與換算時薪。
+      </p>
+
+      <p class="notice">
+        <strong>提醒：</strong>
+        此工具為估算結果，實際盈虧仍會受等待時間、
+        空跑距離、車況與平台規則影響。
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">外送單盈虧判斷工具 V1</div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
